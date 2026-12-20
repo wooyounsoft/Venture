@@ -297,6 +297,7 @@ public class HostContext extends ContextStubs {
       case CAMERA_SERVICE -> new android.hardware.camera2.CameraManager();
       case AUDIO_SERVICE -> new android.media.AudioManager();
       case MEDIA_ROUTER_SERVICE -> new android.media.MediaRouter();
+      case MEDIA_SESSION_SERVICE -> MediaSessions.manager(this);
       case POWER_SERVICE -> new PowerManager();
       case INPUT_METHOD_SERVICE -> android.view.inputmethod.InputMethodManager.forContext(this);
       case ACCESSIBILITY_SERVICE -> android.view.accessibility.AccessibilityManager.getInstance(this);
@@ -348,6 +349,7 @@ public class HostContext extends ContextStubs {
       Map.entry(android.view.WindowManager.class, WINDOW_SERVICE),
       Map.entry(android.media.AudioManager.class, AUDIO_SERVICE),
       Map.entry(android.media.MediaRouter.class, MEDIA_ROUTER_SERVICE),
+      Map.entry(android.media.session.MediaSessionManager.class, MEDIA_SESSION_SERVICE),
       Map.entry(PowerManager.class, POWER_SERVICE),
       Map.entry(android.view.inputmethod.InputMethodManager.class, INPUT_METHOD_SERVICE),
       Map.entry(android.view.accessibility.AccessibilityManager.class, ACCESSIBILITY_SERVICE),

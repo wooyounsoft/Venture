@@ -60,6 +60,16 @@ Json encode(const Model& model) {
         continue;
       }
     }
+    // Horizon keeps Graph's spelling of the enum, not the C getter's number:
+    // the Horizon Platform SDK for Android (Disney+ 26.23) decodes
+    // {"age_category":"AD"} by the serial names UNKNOWN, CH, TN and AD and
+    // asks again on anything else.
+    if (model.kind == "UserAccountAgeCategory" && name == "AgeCategory") {
+      static constexpr const char* categories[]{"UNKNOWN", "CH", "TN", "AD"};
+      const auto category = std::get<std::int32_t>(value);
+      out["age_category"] = categories[category >= 0 && category < 4 ? category : 0];
+      continue;
+    }
     if (model.kind == "LeaderboardEntryArray" && name == "TotalCount") {
       out["summary"]["total_count"] = std::get<std::uint64_t>(value);
       continue;

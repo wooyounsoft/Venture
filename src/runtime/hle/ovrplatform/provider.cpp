@@ -473,6 +473,16 @@ class OwnedLibrary final : public Provider {
           return e;
         }
         const auto id = string(body, "id");
+        // A title that does not use Meta's User ID data gets a working
+        // application token and "id":"0". Keep the token without a user: its
+        // other Platform calls still work on a headset (Disney+ only asks the
+        // account age category and shows "no profiles available" without an
+        // answer). The user handlers report the missing ID as before.
+        if (id == "0") {
+          log::info("ovrplatform", "Meta gives {} an application token without a user ID", app_.package);
+          if (store_->load() != credential) return failure(ErrorCode::identity_mismatch);
+          return {};
+        }
         if (!valid_id(id)) {
           negative_me = true;
           auto e = failure(ErrorCode::invalid_response);
@@ -498,7 +508,7 @@ class OwnedLibrary final : public Provider {
     app_user_ = std::move(user);
     app_token_ = std::move(token);
     state = {credential, app_user_, app_token_, epoch};
-    log::info("ovrplatform", "Meta application identity loaded for {}", app_.package);
+    if (app_user_.id) log::info("ovrplatform", "Meta application identity loaded for {}", app_.package);
     return {};
   }
   User app_user_;

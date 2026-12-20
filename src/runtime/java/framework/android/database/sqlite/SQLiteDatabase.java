@@ -40,7 +40,7 @@ public final class SQLiteDatabase extends SQLiteClosable {
   private final int flags;
   private final CursorFactory factory;
   private final ReentrantLock connection = new ReentrantLock();
-  private long handle;
+  private volatile long handle;  // written under `connection`
   private Transaction transaction;
   private boolean writeAheadLogging;
 
@@ -153,9 +153,14 @@ public final class SQLiteDatabase extends SQLiteClosable {
     return out;
   }
   public boolean isReadOnly() { return (flags & OPEN_READONLY) != 0; }
+  // Never waits for the connection: a transaction holds it from
+  // beginTransaction() to endTransaction(), and AOSP's isOpen() only reads a
+  // field. androidx.sqlite's FrameworkSQLiteOpenHelper calls it under its own
+  // lock (SQLiteOpenHelper.getWritableDatabase) while another thread, inside a
+  // Room transaction, waits for that lock: Disney+ 26.23's event database
+  // deadlocked on its profile screen.
   public boolean isOpen() {
-    connection.lock();
-    try { return handle != 0; } finally { connection.unlock(); }
+    return handle != 0;
   }
   @Override public void close() {
     connection.lock();

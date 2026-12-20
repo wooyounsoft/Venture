@@ -55,7 +55,7 @@ jobject JNICALL pop(JNIEnv* env, jclass, jlong session) {
   return guarded(env, [&]() -> jobject {
     auto message = client().pop(static_cast<std::uint64_t>(session));
     if (!message) return nullptr;
-    auto cls = env->FindClass("horizonos/supplement/hzplatformclientcore/HorizonPlatformCore$Message");
+    auto cls = env->FindClass("horizonos/supplement/hzplatformclientcore/Message");
     auto ctor = cls ? env->GetMethodID(cls, "<init>", "(JIILjava/lang/String;Ljava/lang/String;)V") : nullptr;
     auto status = ctor ? env->NewStringUTF(message->status_message.c_str()) : nullptr;
     // The facade emits ASCII JSON (including escaped supplementary characters).

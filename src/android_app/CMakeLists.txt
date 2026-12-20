@@ -17,7 +17,10 @@ set(venture_game_meta_java
   ${venture_framework}/com/oculus/os/UnifiedTelemetryLogger.java
   ${venture_framework}/horizonos/os/Build.java
   ${venture_framework}/horizonos/supplement/hzplatformclientcore/AndroidHorizonPlatformConfig.java
+  ${venture_framework}/horizonos/supplement/hzplatformclientcore/HorizonPlatformConfig.java
   ${venture_framework}/horizonos/supplement/hzplatformclientcore/HorizonPlatformCore.java
+  ${venture_framework}/horizonos/supplement/hzplatformclientcore/HzPlatformCoreRuntimeException.java
+  ${venture_framework}/horizonos/supplement/hzplatformclientcore/Message.java
   ${venture_framework}/metavr/os/Build.java)
 # One dex per Java package of Meta classes: the adapter adds each only to
 # games that define none of its classes themselves (common/android/game_adapter.cpp).

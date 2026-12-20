@@ -27,9 +27,19 @@ public final class MediaDrm implements AutoCloseable {
       PROPERTY_DESCRIPTION = "description", PROPERTY_ALGORITHMS = "algorithms",
       PROPERTY_DEVICE_UNIQUE_ID = "deviceUniqueId";
 
-  public static boolean isCryptoSchemeSupported(UUID uuid) { return false; }
-  public static boolean isCryptoSchemeSupported(UUID uuid, String mimeType) { return false; }
+  // Said once per scheme: a title that needs the scheme then fails in the app
+  // with nothing else in the log to explain it (Disney+ shows a generic error).
+  private static final java.util.Set<UUID> asked = java.util.concurrent.ConcurrentHashMap.newKeySet();
+  private static void unsupported(UUID uuid) {
+    if (uuid != null && asked.add(uuid))
+      android.util.Log.w("MediaDrm", "The app asked for DRM scheme " + uuid
+          + "; Venture has no DRM plugins, so protected video cannot play");
+  }
+
+  public static boolean isCryptoSchemeSupported(UUID uuid) { unsupported(uuid); return false; }
+  public static boolean isCryptoSchemeSupported(UUID uuid, String mimeType) { unsupported(uuid); return false; }
   public static boolean isCryptoSchemeSupported(UUID uuid, String mimeType, int securityLevel) {
+    unsupported(uuid);
     return false;
   }
   public static List<UUID> getSupportedCryptoSchemes() { return List.of(); }
@@ -37,6 +47,7 @@ public final class MediaDrm implements AutoCloseable {
 
   public MediaDrm(UUID uuid) throws UnsupportedSchemeException {
     if (uuid == null) throw new IllegalArgumentException("uuid cannot be null");
+    unsupported(uuid);
     throw new UnsupportedSchemeException("Failed to instantiate drm object.");
   }
 

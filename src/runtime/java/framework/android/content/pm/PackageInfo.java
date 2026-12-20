@@ -15,7 +15,24 @@ public class PackageInfo {
   public FeatureInfo[] reqFeatures;
   public SigningInfo signingInfo;
   public long firstInstallTime, lastUpdateTime;
+  // AOSP's remaining public fields. A Quest install is one base APK: no splits
+  // (an empty array, as AOSP reports for an app without splits), no shared user.
+  public String[] splitNames = new String[0];
+  public int[] splitRevisionCodes = new int[0];
+  public int baseRevisionCode;
+  public String sharedUserId;
+  public int sharedUserLabel;
+  public int[] gids;
+  public PermissionInfo[] permissions;
+  public ConfigurationInfo[] configPreferences;
+  public static final int INSTALL_LOCATION_AUTO = 0, INSTALL_LOCATION_INTERNAL_ONLY = 1,
+      INSTALL_LOCATION_PREFER_EXTERNAL = 2;
+  public int installLocation = INSTALL_LOCATION_INTERNAL_ONLY;
+  public boolean isApex;
   public long getLongVersionCode() {
     return Integer.toUnsignedLong(versionCode);
+  }
+  public void setLongVersionCode(long longVersionCode) {
+    versionCode = (int) longVersionCode;
   }
 }

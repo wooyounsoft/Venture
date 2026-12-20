@@ -72,8 +72,9 @@ class Brokered final : public Provider {
     token_ = venture::str(packet, "appToken");
     user_ = {venture::number(packet, "appUserId"), venture::str(packet, "alias"),
              venture::str(packet, "displayName")};
+    // user_.id is 0 for a title Meta gives a token without a user ID.
     if (!identity_ &&
-        (token_.empty() || !user_.id || token_.size() > 128 * 1024 ||
+        (token_.empty() || token_.size() > 128 * 1024 ||
          token_.find('\0') != token_.npos))
       return reject(ErrorCode::invalid_response);
     ready_ = true;
@@ -83,7 +84,7 @@ class Brokered final : public Provider {
                 "(-20001 means no Meta account is signed in for this game)",
                 static_cast<int>(identity_.code));
     else
-      log::info("accounts", "Application credentials received identity=true");
+      log::info("accounts", "Application credentials received identity={}", user_.id != 0);
     return {};
   }
   Error validate() {

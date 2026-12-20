@@ -309,7 +309,7 @@ TEST_CASE("Horizon Android facade delivers shared Platform results through regis
   }
   INFO("Horizon Java message count=", queued, " JNI exception=", bool(env->ExceptionCheck()));
   REQUIRE(queued == 1);
-  auto pop = env->GetMethodID(core, "popMessage", "(JZ)Ljava/lang/Object;");
+  auto pop = env->GetMethodID(core, "popMessage", "(JZ)Lhorizonos/supplement/hzplatformclientcore/Message;");
   auto message = env->CallObjectMethod(instance, pop, route, JNI_FALSE);
   REQUIRE_FALSE(env->ExceptionCheck());
   REQUIRE(message);

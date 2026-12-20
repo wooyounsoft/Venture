@@ -8,8 +8,12 @@ package metavr.os;
  * vros.os.VrosBuild, report the same number.
  */
 public final class Build {
-    /** The newest OS SDK this framework knows; the floor of what it reports. */
-    public static final int KNOWN_SDK_VERSION = 207;
+    /**
+     * The floor of what this framework reports. A headset's OS runs ahead of the SDK Meta
+     * has published on Maven (207 when Disney+ 26.23 already asked for 209 and showed
+     * "update your device" below it), so this is the newest version a game is known to need.
+     */
+    public static final int KNOWN_SDK_VERSION = 209;
     /**
      * The Meta VR OS SDK version reported: the newest the launcher found published
      * (VENTURE_METAVR_OS_SDK, from Maven's listing of Meta's VR OS Java SDK), or the

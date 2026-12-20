@@ -83,13 +83,13 @@ public final class FrameworkTest {
              {"horizonos.os.Build$HorizonOsSdk", "getVersion"}, {"horizonos.os.Build$Version", "getApiVersion"},
              {"vros.os.VrosBuild", "getSdkVersion"}}) {
       Object version = Class.forName(call[0]).getMethod(call[1]).invoke(null);
-      check(version instanceof Integer v && v >= 207, call[0] + "." + call[1] + " reports SDK 207 or later");
+      check(version instanceof Integer v && v >= 209, call[0] + "." + call[1] + " reports SDK 209 or later");
     }
     // The launcher's newest published SDK when higher than the framework's own.
     var sdkVersion = Class.forName("metavr.os.Build").getDeclaredMethod("sdkVersion", String.class);
     sdkVersion.setAccessible(true);
-    check((int) sdkVersion.invoke(null, "212") == 212 && (int) sdkVersion.invoke(null, "100") == 207
-          && (int) sdkVersion.invoke(null, (Object) null) == 207 && (int) sdkVersion.invoke(null, "x") == 207,
+    check((int) sdkVersion.invoke(null, "212") == 212 && (int) sdkVersion.invoke(null, "100") == 209
+          && (int) sdkVersion.invoke(null, (Object) null) == 209 && (int) sdkVersion.invoke(null, "x") == 209,
           "the OS SDK is the launcher's newest, never below the framework's own");
     for (String owner : new String[]{"metavr.os.Build$Version", "horizonos.os.Build$Version"}) {
       Object name = Class.forName(owner).getMethod("getDisplayName").invoke(null);
@@ -3200,9 +3200,10 @@ public final class FrameworkTest {
       check(horizon.getMethod(method, String.class, String.class, int.class, String.class, int.class)
           .getReturnType() == long.class, "Horizon request ABI");
     check(horizon.getMethod("getMessageCount", long.class).getReturnType() == int.class, "Horizon count ABI");
-    check(horizon.getMethod("popMessage", long.class, boolean.class).getReturnType() == Object.class, "Horizon pop ABI");
+    check(horizon.getMethod("popMessage", long.class, boolean.class).getReturnType()
+        == horizonos.supplement.hzplatformclientcore.Message.class, "Horizon pop ABI");
     check(horizon.getMethod("stopSession", long.class).getReturnType() == void.class, "Horizon stop ABI");
-    var horizonMessage = horizonos.supplement.hzplatformclientcore.HorizonPlatformCore.Message.class;
+    var horizonMessage = horizonos.supplement.hzplatformclientcore.Message.class;
     check(horizonMessage.getField("requestId").getType() == long.class, "Horizon request ID field ABI");
     for (String field : List.of("statusCode", "cookie"))
       check(horizonMessage.getField(field).getType() == int.class, "Horizon integer field ABI");

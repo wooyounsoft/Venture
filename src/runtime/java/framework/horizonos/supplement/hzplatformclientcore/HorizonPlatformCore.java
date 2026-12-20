@@ -17,6 +17,16 @@ public final class HorizonPlatformCore {
         if (config == null || nativeSetup(config.appId) != 0)
             throw new IllegalStateException("Horizon Platform initialization failed");
     }
+    // The headset's own descriptor: the Horizon Platform SDK for Android
+    // (Disney+ 26.23, HzPlatformJavaBridge) links setup(HorizonPlatformConfig),
+    // popMessage returning Message, logEvent and tearDown, and catches
+    // HzPlatformCoreRuntimeException.
+    public void setup(HorizonPlatformConfig config) {
+        if (!(config instanceof AndroidHorizonPlatformConfig android) || nativeSetup(android.appId) != 0)
+            throw new HzPlatformCoreRuntimeException(-1, "Horizon Platform initialization failed");
+    }
+    public void logEvent(String name, String data) {}
+    public void tearDown() {}
     public long getGlobalSessionId() { return 1; }
     public long makeRequest(String module, String requestName, int apiVersion, String requestData, int cookie) {
         return request(module, requestName, apiVersion, requestData, cookie, false);
@@ -31,19 +41,10 @@ public final class HorizonPlatformCore {
     }
     public void stopSession(long sessionId) { nativeStop(sessionId); }
     public int getMessageCount(long sessionId) { return nativeCount(sessionId); }
-    public Object popMessage(long sessionId, boolean yield) {
-        Object result = nativePop(sessionId);
+    public Message popMessage(long sessionId, boolean yield) {
+        Message result = (Message) nativePop(sessionId);
         if (result == null && yield) Thread.yield();
         return result;
-    }
-    public static final class Message {
-        public final long requestId;
-        public final int statusCode, cookie;
-        public final String statusMessage, data;
-        public Message(long requestId, int statusCode, int cookie, String statusMessage, String data) {
-            this.requestId = requestId; this.statusCode = statusCode; this.cookie = cookie;
-            this.statusMessage = statusMessage; this.data = data;
-        }
     }
     private static native int nativeSetup(String appId);
     private static native long nativeRequest(String module, String method, int version, byte[] data, int cookie, boolean subscription);
